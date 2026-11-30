@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amortizaciones</title>
+</head>
+<body>
+    <h3>Amortizaciones{% if prestamo %} de {{ prestamo }}{% endif %}</h3>
+    <p><a href="{% url 'index_prestamos' %}">Todos</a> |
+       <a href="{% url 'prestamos_vigentes' %}">Vigentes</a> |
+       <a href="{% url 'lista_amortizaciones' %}">Amortizaciones</a> |
+       <a href="{% url 'nuevo_prestamos' %}">Nuevo préstamo</a></p>
+    {% if prestamo and prestamo.vigente %}
+    <p><a href="{% url 'nueva_amortizacion' prestamo.id %}">Registrar amortización</a></p>
+    {% endif %}
+    <table border="1" align="center" width="95%">
+        <thead>
+            <tr><th>Nro</th><th>Fecha</th><th>Préstamo</th><th>Cajera</th><th>Capital</th><th>Interés</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+            {% for a in amortizaciones %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ a.fecha|date:"d/m/Y H:i" }}</td>
+                <td>{{ a.prestamo }}</td>
+                <td>{{ a.cajera }}</td>
+                <td>{{ a.capital }}</td>
+                <td>{{ a.interes }}</td>
+                <td>{{ a.capital|add:a.interes }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" align="center">No hay amortizaciones.</td></tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4">Totales</th>
+                <th>{{ total_capital }}</th>
+                <th>{{ total_interes }}</th>
+                <th>{{ total_capital|add:total_interes }}</th>
+            </tr>
+        </tfoot>
+    </table>
+</body>
+</html>

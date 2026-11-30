@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Préstamos vigentes</title>
+</head>
+<body>
+    <h3>Préstamos vigentes</h3>
+    <p><a href="{% url 'index_prestamos' %}">Todos</a> |
+       <a href="{% url 'prestamos_vigentes' %}">Vigentes</a> |
+       <a href="{% url 'lista_amortizaciones' %}">Amortizaciones</a> |
+       <a href="{% url 'nuevo_prestamos' %}">Nuevo préstamo</a></p>
+    <table border="1" align="center" width="95%">
+        <thead>
+            <tr><th>Nro</th><th>Socio</th><th>Monto</th><th>Plazo</th><th>Tasa %</th><th>Fecha</th><th>Saldo</th><th>Opciones</th></tr>
+        </thead>
+        <tbody>
+            {% for f in filas %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ f.p.socio }}</td>
+                <td>{{ f.p.monto }}</td>
+                <td>{{ f.p.plazo }}</td>
+                <td>{{ f.p.tasa_interes }}</td>
+                <td>{{ f.p.fecha|date:"d/m/Y" }}</td>
+                <td>{{ f.saldo|floatformat:2 }}</td>
+                <td>
+                    <a href="{% url 'plan_pagos' f.p.id %}">Plan</a> |
+                    <a href="{% url 'amortizaciones_prestamo' f.p.id %}">Amortizaciones</a> |
+                    <a href="{% url 'nueva_amortizacion' f.p.id %}">Amortizar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" align="center">No hay préstamos vigentes.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

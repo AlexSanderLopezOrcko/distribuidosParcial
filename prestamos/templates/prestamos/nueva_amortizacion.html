@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva amortización</title>
+</head>
+<body>
+    <h3>Nueva amortización</h3>
+    <p><b>Préstamo:</b> {{ prestamo }}</p>
+    <p><b>Saldo de capital:</b> Bs {{ saldo|floatformat:2 }}</p>
+
+    {% if cerrado %}
+        <p>Este préstamo ya está cancelado.</p>
+    {% else %}
+    <form action="{% url 'nueva_amortizacion' prestamo.id %}" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <button type="reset">Borrar</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'prestamos_vigentes' %}">Volver</a>
+</body>
+</html>
