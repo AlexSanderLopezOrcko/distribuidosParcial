@@ -15,6 +15,48 @@ def saldo_prestamo(prestamo):
     return Decimal(prestamo.monto) - pagado
 
 
+def resumen_prestamo(prestamo):
+    amortizaciones = prestamo.amortizaciones.select_related('cajera__persona')
+    t = amortizaciones.aggregate(c=Sum('capital'), i=Sum('interes'))
+    capital_pagado = t['c'] or Decimal('0')
+    interes_pagado = t['i'] or Decimal('0')
+    monto = Decimal(prestamo.monto)
+    return {
+        'p': prestamo,
+        'amortizaciones': amortizaciones,
+        'capital_pagado': capital_pagado,
+        'interes_pagado': interes_pagado,
+        'total_pagado': capital_pagado + interes_pagado,
+        'saldo': max(monto - capital_pagado, Decimal('0')),
+        'cuotas_pagadas': amortizaciones.count(),
+        'cuotas_pendientes': max(prestamo.plazo - amortizaciones.count(), 0),
+        'porcentaje': (capital_pagado * 100 / monto).quantize(Decimal('0.01')) if monto else Decimal('0'),
+    }
+
+
+def estado_prestamos(request):
+    filtro = request.GET.get('estado', 'todos')
+    prestamos = Prestamo.objects.select_related('socio__persona')
+    if filtro == 'vigentes':
+        prestamos = prestamos.filter(vigente=True)
+    elif filtro == 'cancelados':
+        prestamos = prestamos.filter(vigente=False)
+    estados = [resumen_prestamo(p) for p in prestamos]
+    return render(request, 'prestamos/estados.html', {
+        'estados': estados,
+        'filtro': filtro,
+        'total_monto': sum((Decimal(e['p'].monto) for e in estados), Decimal('0')),
+        'total_capital': sum((e['capital_pagado'] for e in estados), Decimal('0')),
+        'total_interes': sum((e['interes_pagado'] for e in estados), Decimal('0')),
+        'total_saldo': sum((e['saldo'] for e in estados), Decimal('0')),
+    })
+
+
+def estado_prestamo(request, prestamo_id):
+    prestamo = get_object_or_404(Prestamo.objects.select_related('socio__persona'), pk=prestamo_id)
+    return render(request, 'prestamos/estado_detalle.html', resumen_prestamo(prestamo))
+
+
 def index_prestamos(request):
     prestamos = Prestamo.objects.select_related('socio__persona')
     filas = [{'p': p, 'saldo': saldo_prestamo(p)} for p in prestamos]

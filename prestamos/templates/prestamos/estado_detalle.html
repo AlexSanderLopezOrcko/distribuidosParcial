@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado del préstamo</title>
+</head>
+<body>
+    <h3>Estado del préstamo #{{ p.id }}</h3>
+    <p><a href="{% url 'index_prestamos' %}">Lista de préstamos</a> |
+       <a href="{% url 'prestamos_vigentes' %}">Préstamos vigentes</a> |
+       <a href="{% url 'estado_prestamos' %}">Estado de préstamos</a> |
+       <a href="{% url 'lista_amortizaciones' %}">Lista de amortizaciones</a> |
+       <a href="{% url 'nuevo_prestamos' %}">Nuevo préstamo</a></p>
+
+    Socio: {{ p.socio }}<br>
+    Monto: Bs {{ p.monto }}<br>
+    Plazo: {{ p.plazo }} meses<br>
+    Tasa anual: {{ p.tasa_interes }}%<br>
+    Fecha: {{ p.fecha|date:"d/m/Y" }}<br>
+    Estado: {% if p.vigente %}Vigente{% else %}Cancelado{% endif %}<br>
+    Cuotas pagadas: {{ cuotas_pagadas }} de {{ p.plazo }}<br>
+    Cuotas pendientes: {{ cuotas_pendientes }}<br>
+    Capital pagado: Bs {{ capital_pagado|floatformat:2 }}<br>
+    Interés pagado: Bs {{ interes_pagado|floatformat:2 }}<br>
+    Total pagado: Bs {{ total_pagado|floatformat:2 }}<br>
+    Saldo pendiente: Bs {{ saldo|floatformat:2 }}<br>
+    Porcentaje pagado: {{ porcentaje }}%<br>
+    <a href="{% url 'plan_pagos' p.id %}">Plan de pagos</a> |
+    <a href="{% url 'descargar_plan_pagos' p.id %}">CSV</a>
+    {% if p.vigente %}| <a href="{% url 'nueva_amortizacion' p.id %}">Registrar amortización</a>{% endif %}
+
+    <h4>Amortizaciones realizadas</h4>
+    <table border="1" align="center" width="95%">
+        <thead>
+            <tr><th>Nro</th><th>Fecha</th><th>Cajera</th><th>Capital</th><th>Interés</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+            {% for a in amortizaciones %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ a.fecha|date:"d/m/Y" }}</td>
+                <td>{{ a.cajera }}</td>
+                <td>{{ a.capital|floatformat:2 }}</td>
+                <td>{{ a.interes|floatformat:2 }}</td>
+                <td>{{ a.capital|add:a.interes|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" align="center">Aún no hay amortizaciones.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

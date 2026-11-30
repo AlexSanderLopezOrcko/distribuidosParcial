@@ -25,7 +25,7 @@ class Socio(models.Model):
     
 
     def __str__(self):
-        return f"{self.persona.nombres} {self.persona.apellidos}"
+        return f"{self.persona.nombres} {self.persona.apellidos} Nro.: {self.numero}"
     class Meta:
         ordering=['numero']
 class Cajera(models.Model):
@@ -35,7 +35,7 @@ class Cajera(models.Model):
     )
 
     def __str__(self):
-        return f"{self.persona.nombres} {self.persona.apellidos}"
+        return f"{self.persona.nombres} {self.persona.apellidos} Item: {self.item}"
 
     class Meta:
         ordering = ["item"]

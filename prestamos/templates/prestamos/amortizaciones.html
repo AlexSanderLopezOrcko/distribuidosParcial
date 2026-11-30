@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amortizaciones</title>
+    <title>Lista de amortizaciones</title>
 </head>
 <body>
-    <h3>Amortizaciones{% if prestamo %} de {{ prestamo }}{% endif %}</h3>
-    <p><a href="{% url 'index_prestamos' %}">Todos</a> |
-       <a href="{% url 'prestamos_vigentes' %}">Vigentes</a> |
-       <a href="{% url 'lista_amortizaciones' %}">Amortizaciones</a> |
+    <h3>Lista de amortizaciones{% if prestamo %} de {{ prestamo }}{% endif %}</h3>
+    <p><a href="{% url 'index_prestamos' %}">Lista de préstamos</a> |
+       <a href="{% url 'prestamos_vigentes' %}">Préstamos vigentes</a> |
+       <a href="{% url 'estado_prestamos' %}">Estado de préstamos</a> |
+       <a href="{% url 'lista_amortizaciones' %}">Lista de amortizaciones</a> |
        <a href="{% url 'nuevo_prestamos' %}">Nuevo préstamo</a></p>
     {% if prestamo and prestamo.vigente %}
     <p><a href="{% url 'nueva_amortizacion' prestamo.id %}">Registrar amortización</a></p>

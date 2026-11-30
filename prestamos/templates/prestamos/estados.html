@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado de préstamos</title>
+</head>
+<body>
+    <h3>Estado de préstamos</h3>
+    <p><a href="{% url 'index_prestamos' %}">Lista de préstamos</a> |
+       <a href="{% url 'prestamos_vigentes' %}">Préstamos vigentes</a> |
+       <a href="{% url 'estado_prestamos' %}">Estado de préstamos</a> |
+       <a href="{% url 'lista_amortizaciones' %}">Lista de amortizaciones</a> |
+       <a href="{% url 'nuevo_prestamos' %}">Nuevo préstamo</a></p>
+    <p>Mostrar:
+       <a href="{% url 'estado_prestamos' %}">Todos</a> |
+       <a href="{% url 'estado_prestamos' %}?estado=vigentes">Vigentes</a> |
+       <a href="{% url 'estado_prestamos' %}?estado=cancelados">Cancelados</a></p>
+    <table border="1" align="center" width="95%">
+        <thead>
+            <tr><th>Nro</th><th>Socio</th><th>Monto</th><th>Cuotas pagadas</th><th>Capital pagado</th><th>Interés pagado</th><th>Total pagado</th><th>Saldo</th><th>% pagado</th><th>Estado</th><th>Opciones</th></tr>
+        </thead>
+        <tbody>
+            {% for e in estados %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ e.p.socio }}</td>
+                <td>{{ e.p.monto }}</td>
+                <td>{{ e.cuotas_pagadas }} / {{ e.p.plazo }}</td>
+                <td>{{ e.capital_pagado|floatformat:2 }}</td>
+                <td>{{ e.interes_pagado|floatformat:2 }}</td>
+                <td>{{ e.total_pagado|floatformat:2 }}</td>
+                <td>{{ e.saldo|floatformat:2 }}</td>
+                <td>{{ e.porcentaje }}%</td>
+                <td>{% if e.p.vigente %}Vigente{% else %}Cancelado{% endif %}</td>
+                <td><a href="{% url 'estado_prestamo' e.p.id %}">Detalle</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="11" align="center">No hay préstamos.</td></tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">Totales</th>
+                <th>{{ total_monto }}</th>
+                <th></th>
+                <th>{{ total_capital|floatformat:2 }}</th>
+                <th>{{ total_interes|floatformat:2 }}</th>
+                <th></th>
+                <th>{{ total_saldo|floatformat:2 }}</th>
+                <th colspan="3"></th>
+            </tr>
+        </tfoot>
+    </table>
+</body>
+</html>

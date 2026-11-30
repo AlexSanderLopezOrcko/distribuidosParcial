@@ -7,9 +7,10 @@
 </head>
 <body>
     <h3>Plan de pagos</h3>
-    <p><a href="{% url 'index_prestamos' %}">Todos</a> |
-       <a href="{% url 'prestamos_vigentes' %}">Vigentes</a> |
-       <a href="{% url 'lista_amortizaciones' %}">Amortizaciones</a> |
+    <p><a href="{% url 'index_prestamos' %}">Lista de préstamos</a> |
+       <a href="{% url 'prestamos_vigentes' %}">Préstamos vigentes</a> |
+       <a href="{% url 'estado_prestamos' %}">Estado de préstamos</a> |
+       <a href="{% url 'lista_amortizaciones' %}">Lista de amortizaciones</a> |
        <a href="{% url 'nuevo_prestamos' %}">Nuevo préstamo</a></p>
 
     Socio: {{ prestamo.socio }}<br>
