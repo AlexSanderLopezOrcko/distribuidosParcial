@@ -48,6 +48,14 @@ class FormNuevaAmortizacion(forms.Form):
         min_value=0, max_digits=12, decimal_places=2,
         label='Interés:'
     )
+    fecha = forms.DateField(
+        label='Fecha de amortización:',
+        initial=date.today,
+        widget=forms.DateInput(
+            format='%Y-%m-%d',
+            attrs={'type': 'date'}
+        )
+    )
     cajera = forms.ModelChoiceField(
         queryset=Cajera.objects.all(),
         label='Cajera:'

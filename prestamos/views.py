@@ -1,5 +1,6 @@
 
 import csv
+from datetime import datetime, time
 from decimal import Decimal
 from django.db.models import Sum
 from django.shortcuts import render, redirect, get_object_or_404
@@ -62,14 +63,15 @@ def nueva_amortizacion(request, prestamo_id):
             else:
                 Amortizacion.objects.create(
                     prestamo=prestamo, capital=d['capital'],
-                    interes=d['interes'], cajera=d['cajera'])
+                    interes=d['interes'], cajera=d['cajera'],
+                    fecha=datetime.combine(d['fecha'], time.min))
                 if saldo - d['capital'] <= 0:
                     prestamo.vigente = False
                     prestamo.save()
                 return redirect('amortizaciones_prestamo', prestamo_id=prestamo.id)
     else:
-        capital = min(Decimal(prestamo.monto) / prestamo.plazo, saldo).quantize(Decimal('0.01'))
         interes = (saldo * prestamo.tasa_interes / 12 / 100).quantize(Decimal('0.01'))
+        capital = min(max(cuota_fija(prestamo) - interes, Decimal('0')), saldo).quantize(Decimal('0.01'))
         form = FormNuevaAmortizacion(initial={'capital': capital, 'interes': interes})
 
     return render(request, 'prestamos/nueva_amortizacion.html', {
@@ -103,17 +105,27 @@ def nuevo_prestamo(request):
     )
 
 
+def cuota_fija(prestamo):
+    """Cuota mensual fija (sistema francés)."""
+    monto = Decimal(prestamo.monto)
+    r = Decimal(prestamo.tasa_interes) / 12 / 100
+    if r == 0:
+        return (monto / prestamo.plazo).quantize(Decimal('0.01'))
+    factor = (1 + r) ** prestamo.plazo
+    return (monto * r * factor / (factor - 1)).quantize(Decimal('0.01'))
+
+
 def calcular_plan(prestamo):
-    """Plan de pagos: capital fijo, interés sobre saldo (tasa anual / 12)."""
+    """Plan de pagos: cuota fija; el interés baja y el capital sube cada mes."""
     saldo = Decimal(prestamo.monto)
     plazo = prestamo.plazo
-    capital = (saldo / plazo).quantize(Decimal('0.01'))
+    cuota = cuota_fija(prestamo)
     tasa = Decimal(prestamo.tasa_interes)
     cuotas = []
 
     for p in range(1, plazo + 1):
         interes = (saldo * tasa / 12 / 100).quantize(Decimal('0.01'))
-        capital_cuota = capital if p < plazo else saldo
+        capital_cuota = cuota - interes if p < plazo else saldo
         saldo = saldo - capital_cuota
         cuotas.append({
             'numero': p,
